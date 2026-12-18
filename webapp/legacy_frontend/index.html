@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5f7f4" />
+  <title>Ruchi — restaurants around you</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+  <link rel="stylesheet" href="app.css?v=20261006-map-controls" />
+  <link rel="stylesheet" href="map-first.css?v=20261006-map-controls" />
+</head>
+<body class="map-first">
+  <main class="map-app" aria-label="Ruchi restaurant finder">
+    <div id="map" role="application" aria-label="Map showing nearby restaurants"></div>
+
+    <section class="floating-search glass-panel" aria-label="Restaurant search and location">
+      <a class="map-brand" href="#" aria-label="Ruchi home"><span class="brand-mark">r</span><span>ruchi<span>.</span></span></a>
+      <label class="floating-location"><span class="control-icon">⌖</span><input id="location-query" type="search" placeholder="Choose a delivery area" autocomplete="off" /><button id="location-search-button" aria-label="Find area" title="Find area">↵</button></label>
+      <button id="locate" class="locate-button"><span>◎</span> Locate me</button>
+      <div class="search-divider"></div>
+      <label class="floating-query"><span class="control-icon">⌕</span><input id="query" type="search" placeholder="Restaurant, cuisine, or dish" autocomplete="off" /><button id="search-button" aria-label="Search restaurants" title="Search">⌕</button></label>
+      <div class="quick-searches" aria-label="Popular searches"><button data-query="burger">Burgers</button><button data-query="biryani">Biryani</button><button data-query="pizza">Pizza</button><span>Search live listings</span></div>
+    </section>
+
+    <section id="restaurant-results" class="floating-results glass-panel hidden" aria-label="Nearby restaurants">
+      <div class="results-topline"><div><span class="live-dot"></span><span id="result-count">0</span> nearby places</div><button id="collapse-results" class="panel-action" aria-label="Collapse restaurant list" title="Collapse list">⌃</button></div>
+      <div class="results-title-row"><div><h1>Explore nearby</h1><p><span id="selected-location-label">Choose an area to search</span></p></div><span class="source-pills"><i class="foodi-source">F</i><i class="panda-source">P</i></span></div>
+      <div id="snapshot-note" class="results-status">Listings from Foodi and foodpanda</div>
+      <div class="provider-filters" aria-label="Restaurant source filter"><span>Show</span><button class="active" data-provider="both">Both</button><button data-provider="Foodi">Foodi</button><button data-provider="foodpanda">foodpanda</button></div>
+      <div class="floating-filters" aria-label="Cuisine filters"><button class="filter-chip active" data-cuisine="All">All</button><button class="filter-chip" data-cuisine="Biryani">Biryani</button><button class="filter-chip" data-cuisine="Burger">Burgers</button><button class="filter-chip" data-cuisine="Pizza">Pizza</button><button class="filter-chip" data-cuisine="Bangladeshi">Bangladeshi</button></div>
+      <div class="floating-sort"><span>Sort by</span><select id="sort"><option value="reviews" selected>Most written reviews</option><option value="rating">Best review mood</option><option value="distance">Nearest first</option><option value="relevance">Provider order</option></select></div>
+      <div class="restaurant-list" id="restaurant-list" aria-live="polite"></div>
+      <div id="source-note" class="source-note"></div>
+    </section>
+
+    <div class="map-location-pill glass-panel"><span class="location-pulse"></span><span id="area-heading">Dhaka</span><span class="pill-separator">·</span><span id="map-result-count">Waiting for listings</span></div>
+    <button id="review-check-open" class="review-check-open"><span>✎</span> Check reviews</button>
+    <div class="map-hint glass-panel" id="map-caption">Drag the pin or tap anywhere on the map to choose an area</div>
+    <div class="map-zoom-control glass-panel" role="group" aria-label="Map zoom controls"><button id="zoom-in" aria-label="Zoom in" title="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out" title="Zoom out">−</button></div>
+    <div class="map-credit">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a></div>
+    <button id="mobile-results-toggle" class="mobile-results-toggle hidden"><span>☷</span> Show restaurants <b id="mobile-result-count">0</b></button>
+  </main>
+  <div id="review-check-root" class="review-check-root hidden">
+    <button class="review-check-backdrop" id="review-check-backdrop" aria-label="Close review checker"></button>
+    <section class="review-check-panel glass-panel" role="dialog" aria-modal="true" aria-labelledby="review-check-title">
+      <header class="review-check-header"><div><span class="review-check-icon">✎</span><div><h2 id="review-check-title">Review checker</h2><p>Get a result for each review you enter.</p></div></div><button id="review-check-close" class="close-detail" aria-label="Close review checker">×</button></header>
+      <div class="review-check-body">
+        <label for="raw-review-input">Paste one review per line</label>
+        <textarea id="raw-review-input" rows="6" placeholder="The biryani was delicious and filling.&#10;Delivery was late and the food was cold."></textarea>
+        <div class="review-check-help">You can enter one review or several. Each one is checked separately.</div>
+        <div class="review-check-actions"><span id="review-check-status" role="status" aria-live="polite"></span><button id="review-check-submit" class="review-check-submit">Check reviews</button></div>
+        <div id="review-check-results" class="review-check-results hidden" aria-live="polite"></div>
+      </div>
+    </section>
+  </div>
+  <div id="detail-root" class="detail-root" aria-live="polite"></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="app.js?v=20261006-provider-status"></script>
+</body>
+</html>

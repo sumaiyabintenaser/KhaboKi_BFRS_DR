@@ -1,0 +1,15 @@
+KhaboKi web app (model: BFRS-DR) - how to run
+=============================================
+
+1. Unzip this folder first (do not run it from inside the zip).
+2. Install Python 3.10+ from https://www.python.org/downloads/
+   and tick "Add python.exe to PATH" during setup.
+3. Double-click run_webapp.bat
+   - First run installs packages (PyTorch is large: 5-15 minutes).
+   - The browser opens http://localhost:4173
+   - Wait until the detector panel says "BFRS-DR ready".
+4. Close the black window to stop the app.
+
+Mac/Linux: run "sh run_webapp.sh" in a terminal.
+
+Settings, model updates and troubleshooting: see README.md

@@ -1,0 +1,107 @@
+/* KhaboKi layout pass. Loaded after ui-theme.css; presentation only.
+   Removes overlapping components and gives the restaurant detail panel clear sections. */
+:root { --emoji: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji"; --detail-w: min(430px, calc(100vw - 24px)); }
+body, button, input, textarea, select { font-family: "Roboto", var(--emoji), system-ui, sans-serif; }
+.restaurant-heading h2, .examples h3, .panel-head h2, .insight-card h3, .restaurant-more-filters summary, .mood-face, .review-meta {
+  font-family: "Google Sans", "Roboto", var(--emoji), sans-serif; }
+
+/* ---------- panels use the full height; nothing hides behind them ---------- */
+.restaurant-panel { max-height: calc(100dvh - 140px); }
+.restaurant-detail { width: var(--detail-w); max-height: calc(100dvh - 140px); padding: 0 16px 18px; scroll-padding-top: 70px; }
+.restaurant-heading { background: #fff !important; }
+.restaurant-detail .restaurant-heading { padding-top: 16px; }
+.restaurant-detail .restaurant-heading h2 { font-size: 20px; line-height: 1.25; padding-right: 8px; }
+#close-restaurant { flex: none; width: 34px; height: 34px; font-size: 22px; background: #f4f1ff; color: #5b4bd6; transition: transform .25s, background .2s; }
+#close-restaurant:hover { background: #e8e3ff; transform: rotate(90deg); }
+
+/* map controls slide left whenever the restaurant detail panel is open */
+body:has(#restaurant-detail:not(.hidden)) .map-controls { right: calc(var(--detail-w) + 28px); }
+
+/* "You are here" label: bottom centre, clear of both panels */
+.place-label { left: 50%; translate: -50% 0; bottom: 22px; max-width: min(360px, calc(100vw - 840px)); min-width: 200px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; border-radius: 999px; padding: 9px 16px; font-weight: 500; }
+
+/* ---------- section titles inside the detail panel ---------- */
+#restaurant-insights:not(.hidden)::before, #review-filters:not(.hidden)::before {
+  display: block; margin: 20px 0 10px; font: 700 12px/1 "Google Sans", "Roboto", sans-serif;
+  letter-spacing: .8px; text-transform: uppercase; color: #8a7f9a; }
+#restaurant-insights:not(.hidden)::before { content: "Review summary"; }
+#review-filters:not(.hidden)::before { content: "Reviews"; margin-top: 0; }
+#review-filters { margin-top: 22px !important; padding-top: 14px !important; }
+#review-filters .filter-note { margin-bottom: 0; }
+#reset-review-filters { margin-top: 6px; }
+
+/* ---------- insights: segmented switch + two distinct cards ---------- */
+.insight-tabs { gap: 4px; padding: 4px; border-radius: 14px; background: #f1eef8; margin-bottom: 12px; }
+.insight-tabs button { border: 0 !important; border-radius: 11px; padding: 10px 6px; font-size: 12.5px; font-weight: 600; color: #6b6380;
+  background: transparent; transition: background .25s, color .25s, box-shadow .25s; }
+.insight-tabs button:hover { color: #2b2838; background: rgba(255,255,255,.6); }
+.insight-tabs button[aria-selected="true"] { color: #fff !important; background: linear-gradient(135deg, #0f9b8e, #34c38f) !important;
+  box-shadow: 0 6px 14px -6px rgba(15,155,142,.7); }
+.insight-tabs button[data-insight-tab="owner"][aria-selected="true"] { background: linear-gradient(135deg, #7b3fe4, #e05297) !important;
+  box-shadow: 0 6px 14px -6px rgba(123,63,228,.7); }
+
+.insight-card { border: 0 !important; border-radius: 18px; padding: 16px; box-shadow: 0 10px 24px -16px rgba(31,29,43,.45);
+  background: linear-gradient(180deg, #ecfaf5 0%, #ffffff 70%) !important; }
+.insight-card.owner-insight { background: linear-gradient(180deg, #f6efff 0%, #ffffff 70%) !important; }
+.insight-card > div:first-of-type { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.insight-card h3 { font-size: 16px; color: #1f1d2b; }
+.insight-card h4 { display: flex; align-items: center; gap: 6px; margin: 18px 0 8px; font-size: 12.5px; color: #3d3852; }
+.insight-card h4::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #0f9b8e; }
+.owner-insight h4::before { background: #b04fd6; }
+.insight-score { font: 700 40px/1 "Google Sans", "Roboto", sans-serif !important; background: linear-gradient(135deg, #0f9b8e, #34c38f);
+  -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+.owner-insight .insight-score { background: linear-gradient(135deg, #7b3fe4, #e05297); -webkit-background-clip: text; background-clip: text; }
+.insight-card > p { margin: 8px 0; color: #3d3852; }
+.insight-stack { height: 14px; border-radius: 999px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.04); }
+.insight-card .legend { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px 8px; font-size: 11.5px; }
+.insight-words > span { border: 0 !important; background: #fff; box-shadow: 0 0 0 1px #cdeee2; color: #0b6e5f; font-weight: 500;
+  padding: 5px 10px; border-radius: 999px; }
+.insight-words small { opacity: .65; font-weight: 400; }
+.owner-insight .insight-words > span { box-shadow: 0 0 0 1px #ead9fb; color: #6f2fb8; }
+.insight-themes > div { align-items: center; padding: 8px 10px; border-radius: 10px; background: #fff; box-shadow: 0 0 0 1px #efe7f8; }
+.insight-themes strong { min-width: 24px; text-align: center; padding: 1px 7px; border-radius: 999px; background: #f3ecff; color: #6f2fb8; }
+.insight-priority { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; counter-reset: pr; }
+.insight-priority li { counter-increment: pr; position: relative; margin: 0; padding: 10px 12px 8px 40px; border-radius: 12px; background: #fff;
+  box-shadow: 0 0 0 1px #f6d9de; }
+.insight-priority li::before { content: counter(pr); position: absolute; left: 10px; top: 10px; width: 22px; height: 22px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(135deg, #e8505b, #f29900); }
+.insight-priority li > span { font-size: 12px; font-weight: 600; color: #c0392b; }
+.insight-priority .text-btn { padding: 4px 0; }
+.insight-note { margin: 8px 0 0; padding: 8px 10px; border-radius: 10px; background: #f7f6fb; font-size: 11px !important; }
+#restaurant-insights > .insight-note { margin-top: 10px; }
+
+/* ---------- reviews: stars become a tab attached to their card ---------- */
+#restaurant-reviews { margin-top: 12px !important; display: flex; flex-direction: column; gap: 14px; }
+#restaurant-reviews > p { margin: 0; font-size: 12px; }
+.restaurant-review { display: flex; flex-direction: column; align-items: flex-start; }
+.restaurant-review .review-meta { margin: 0 0 -1px 14px !important; padding: 3px 10px 4px; border-radius: 10px 10px 0 0; background: #fff;
+  border: 1px solid #ece7f2; border-bottom: 0; font-size: 11px; letter-spacing: 1px; position: relative; z-index: 1; }
+.restaurant-review .result-card { width: 100%; margin: 0; }
+.restaurant-review .bars { gap: 2px; }
+.restaurant-review .bar-row { font-size: 11px; grid-template-columns: 66px 1fr 40px; }
+.restaurant-review:focus { outline: 3px solid rgba(106,92,255,.45); outline-offset: 3px; }
+
+/* ---------- left panel: tidier rows ---------- */
+.restaurant-filters { margin-top: 14px !important; }
+#reset-restaurant-filters { margin-top: 8px; }
+#restaurant-status { margin-left: 6px; font-size: 12px; }
+.restaurant-card span + span { font-size: 11.5px !important; }
+
+/* ---------- narrower screens ---------- */
+@media (max-width: 1100px) {
+  .place-label { left: auto; right: 72px; translate: none; max-width: 240px; min-width: 0; }
+}
+@media (max-width: 640px) {
+  .restaurant-panel { bottom: 16px; max-height: 44dvh; }
+  .restaurant-detail { top: 112px; bottom: 16px; width: calc(100vw - 24px); }
+  body:has(#restaurant-detail:not(.hidden)) .map-controls { opacity: 0; pointer-events: none; }
+  .place-label { display: none !important; }
+  .insight-card .legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* mobile: chips scroll sideways with a soft fade instead of being cut off */
+@media (max-width: 640px) {
+  .chips { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 32px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+}

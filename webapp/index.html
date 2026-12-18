@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <title>KhaboKi · Review Mood</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+  <link rel="stylesheet" href="app.css?v=20261015-evidence" />
+  <link rel="stylesheet" href="ui-theme.css?v=20261014-team" />
+  <link rel="stylesheet" href="ui-layout.css?v=20261014-l2" />
+</head>
+<body>
+  <!-- Intro splash -->
+  <div id="splash" aria-hidden="true">
+    <div class="splash-inner">
+      <svg class="splash-logo" viewBox="0 0 120 120" width="96" height="96">
+        <path class="pin-path" d="M60 10c-22 0-38 16-38 37 0 28 38 63 38 63s38-35 38-63c0-21-16-37-38-37z" />
+        <circle class="pin-dot" cx="60" cy="47" r="14" />
+      </svg>
+      <h1 class="splash-title">KhaboKi</h1>
+      <p class="splash-sub">Review mood for Bangla, English &amp; Banglish food reviews</p>
+      <p class="splash-model">Powered by <b>BFRS-DR</b></p>
+    </div>
+  </div>
+
+  <main class="app">
+    <div id="map" role="application" aria-label="Map"></div>
+
+    <!-- Google-Maps-style search card -->
+    <header class="search-card" aria-label="Search">
+      <button id="menu-button" class="icon-btn" aria-label="About KhaboKi" title="About KhaboKi">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <input id="place-query" type="search" placeholder="Search an area in Bangladesh" autocomplete="off" aria-label="Search an area" />
+      <button id="place-search" class="icon-btn" aria-label="Search" title="Search">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+      </button>
+      <span class="divider"></span>
+      <button id="open-detector" class="icon-btn accent" aria-label="Open review detector" title="Review detector">
+        <svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4z"/></svg>
+      </button>
+    </header>
+
+    <div class="chips" aria-label="Quick actions">
+      <button class="chip chip-locate" data-action="locate">&#128205; Locate me</button>
+      <button class="chip" data-action="detector">Detect review mood</button>
+      <button class="chip" data-action="examples">Try examples</button>
+      <button class="chip" data-action="about">About &amp; team</button>
+    </div>
+
+    <aside id="restaurants" class="restaurant-panel" aria-label="Nearby restaurants">
+      <div class="restaurant-heading"><h2>Nearby restaurants</h2><button id="refresh-restaurants" class="text-btn">Refresh</button></div>
+      <div class="restaurant-filters">
+        <input id="restaurant-query" type="search" placeholder="Restaurant or cuisine" aria-label="Filter restaurants" />
+        <select id="restaurant-provider" aria-label="Provider"><option value="">All providers</option><option>Foodi</option><option>foodpanda</option></select>
+      </div>
+      <label class="restaurant-sort" for="restaurant-sort">Sort by
+        <select id="restaurant-sort">
+          <option value="default">Provider order</option>
+          <option value="reviews">Most reviews</option>
+          <option value="rating">Highest rated</option>
+          <option value="distance">Nearest first</option>
+          <option value="delivery">Fastest delivery</option>
+          <option value="name">Name (A–Z)</option>
+        </select>
+      </label>
+      <details class="restaurant-more-filters">
+        <summary>More filters</summary>
+        <div class="restaurant-filter-grid">
+          <label>Minimum rating<select id="restaurant-min-rating"><option value="">Any rating</option><option value="3">3+ stars</option><option value="3.5">3.5+ stars</option><option value="4">4+ stars</option><option value="4.5">4.5+ stars</option></select></label>
+          <label>Minimum reviews<select id="restaurant-min-reviews"><option value="">Any count</option><option value="10">10+</option><option value="50">50+</option><option value="100">100+</option><option value="500">500+</option><option value="1000">1,000+</option></select></label>
+          <label>Maximum distance<select id="restaurant-max-distance"><option value="">Any distance</option><option value="1">1 km</option><option value="3">3 km</option><option value="5">5 km</option><option value="10">10 km</option></select></label>
+          <label>Delivery estimate<select id="restaurant-max-delivery"><option value="">Any time</option><option value="30">Up to 30 min</option><option value="45">Up to 45 min</option><option value="60">Up to 60 min</option></select></label>
+        </div>
+        <p class="filter-note">Review counts are provider rating counts, including ratings without written comments. Missing values are excluded when a filter requires them.</p>
+      </details>
+      <button id="reset-restaurant-filters" class="text-btn">Reset filters</button>
+      <p id="restaurant-status" role="status" aria-live="polite"></p>
+      <div id="restaurant-list"></div>
+    </aside>
+    <aside id="restaurant-detail" class="restaurant-detail hidden" aria-label="Restaurant details">
+      <div class="restaurant-heading"><h2 id="restaurant-name"></h2><button id="close-restaurant" class="icon-btn" aria-label="Close restaurant details">&#215;</button></div>
+      <div id="restaurant-info"></div>
+      <div id="restaurant-insights" class="hidden" aria-label="Restaurant review insights"></div>
+      <div id="review-filters" class="hidden">
+        <label class="review-search">Search reviews<input id="review-query" type="search" placeholder="Search review text" /></label>
+        <div class="restaurant-filter-grid">
+          <label>Review mood<select id="review-mood"><option value="">All moods</option><option>Very Good</option><option>Good</option><option>Neutral</option><option>Bad</option><option>Very Bad</option></select></label>
+          <label>Provider stars<select id="review-stars"><option value="">All ratings</option><option value="5">5 stars</option><option value="4">4 stars</option><option value="3">3 stars</option><option value="2">2 stars</option><option value="1">1 star</option></select></label>
+          <label>Sort reviews<select id="review-sort"><option value="default">Provider order</option><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="positive">Most positive mood</option><option value="negative">Most negative mood</option><option value="confidence">Highest confidence</option></select></label>
+        </div>
+        <button id="reset-review-filters" class="text-btn">Reset review filters</button>
+        <p class="filter-note">Filters apply to the loaded sample of up to 10 written reviews. Changing filters does not run analysis again.</p>
+      </div>
+      <div id="restaurant-reviews" aria-live="polite"></div>
+    </aside>
+
+    <!-- Map controls -->
+    <div class="map-controls">
+      <button id="locate" class="fab" aria-label="Show my location" title="Show my location">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7.5"/></svg>
+      </button>
+      <div class="zoom-stack">
+        <button id="zoom-in" class="fab small" aria-label="Zoom in">+</button>
+        <button id="zoom-out" class="fab small" aria-label="Zoom out">&minus;</button>
+      </div>
+    </div>
+
+    <div id="place-label" class="place-label hidden"></div>
+
+    <!-- Right-side detector panel -->
+    <aside id="detector" class="side-panel" aria-label="Review mood detector">
+      <div class="panel-head">
+        <div>
+          <h2>Review mood detector</h2>
+          <p id="model-status" class="muted" title="BFRS-DR: a distilled and refit XLM-RoBERTa model for five-level sentiment in code-mixed Bangla&ndash;English food reviews">Checking model&hellip;</p>
+        </div>
+        <button id="close-detector" class="icon-btn" aria-label="Close panel">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" role="tab" data-tab="single">Single review</button>
+        <button class="tab" role="tab" data-tab="multiple">Multiple reviews</button>
+        <span class="tab-ink"></span>
+      </div>
+
+      <section class="tab-pane active" data-pane="single">
+        <label class="field-label" for="single-input">Write or paste one review</label>
+        <textarea id="single-input" rows="4" placeholder="e.g. khabar ta khub valo chilo, delivery o fast"></textarea>
+        <label class="switch"><input id="single-explain" type="checkbox" checked /> <span>Show the words that drove the prediction</span></label>
+        <button id="run-single" class="primary-btn"><span>Detect mood</span></button>
+        <div id="single-result" class="results"></div>
+      </section>
+
+      <section class="tab-pane" data-pane="multiple">
+        <label class="field-label" for="multi-input">Paste several reviews &mdash; one review per line</label>
+        <textarea id="multi-input" rows="7" placeholder="one review per line"></textarea>
+        <div class="row-actions">
+          <label class="switch"><input id="multi-explain" type="checkbox" /> <span>Explain each review</span></label>
+          <span id="multi-count" class="muted">0 reviews</span>
+        </div>
+        <button id="run-multi" class="primary-btn"><span>Detect all</span></button>
+        <div id="multi-summary" class="summary"></div>
+        <div id="multi-result" class="results"></div>
+      </section>
+
+      <section class="examples" aria-label="Example reviews">
+        <div class="examples-head">
+          <h3>Example reviews</h3>
+          <button id="load-all-examples" class="text-btn">Use all in Multiple</button>
+        </div>
+        <p class="muted small">Click an example to use it, or copy it with the copy button.</p>
+        <div id="example-list"></div>
+        <p class="powered-by">Predictions by <b>BFRS-DR</b> &middot; distilled + refit XLM-RoBERTa</p>
+      </section>
+    </aside>
+
+    <!-- About drawer -->
+    <aside id="about" class="about-drawer" aria-label="About KhaboKi">
+      <div class="panel-head">
+        <h2 data-brand data-brand-prefix="About">About KhaboKi</h2>
+        <button id="close-about" class="icon-btn" aria-label="Close about">
+          <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <div class="about-body">
+        <section class="about-hero">
+          <h3>Understand what customers really say</h3>
+          <p><b data-brand>KhaboKi</b> reads food delivery reviews written in Bangla, English or Banglish and tells you the customer's mood on a
+            five-level scale: <b>Very Bad</b>, <b>Bad</b>, <b>Neutral</b>, <b>Good</b> and <b>Very Good</b>. Customers can use it
+            to see how people feel about a restaurant, and restaurant owners can use it to find what customers praise and what
+            they complain about.</p>
+        </section>
+        <section class="model-card" aria-label="Our model">
+          <span class="model-badge">Our model</span>
+          <h3 class="model-name">BFRS-DR</h3>
+          <p class="model-expansion">Bangla Food Review Sentiment &middot; Distilled + Refit</p>
+          <p class="model-long"><b>BFRS-DR</b>: a distilled and refit XLM-RoBERTa model for five-level sentiment in code-mixed Bangla&ndash;English food reviews.</p>
+          <div class="model-steps">
+            <div><b>D</b><span><b>Distilled</b>: learns from the mood probabilities of several teacher models, each predicting reviews it never trained on.</span></div>
+            <div><b>R</b><span><b>Refit</b>: retrained on the training and validation reviews together with fixed settings; the test set was scored only once.</span></div>
+          </div>
+        </section>
+        <section class="stat-grid" aria-label="Model facts">
+          <div class="stat"><span class="stat-num" data-count="91.54" data-suffix="%">0</span><span class="stat-label">BFRS-DR test accuracy</span></div>
+          <div class="stat"><span class="stat-num" data-count="0.9040" data-decimals="4">0</span><span class="stat-label">BFRS-DR Macro F1</span></div>
+          <div class="stat"><span class="stat-num" data-count="334119" data-decimals="0">0</span><span class="stat-label">reviews studied</span></div>
+          <div class="stat"><span class="stat-num" data-count="20" data-decimals="0">0</span><span class="stat-label">baselines beaten</span></div>
+        </section>
+        <section>
+          <h4>How it works</h4>
+          <ol class="steps">
+            <li>Type or paste one review, or many reviews (one per line).</li>
+            <li>Our model, <b>BFRS-DR</b> (a distilled and refit XLM-RoBERTa), reads the text exactly as written &mdash; spelling, mixing and all.</li>
+            <li>You get the mood, the confidence, the full five-level breakdown, and the words that pushed the decision.</li>
+          </ol>
+          <p class="muted small">Review text is processed in memory only and is never stored.</p>
+        </section>
+        <section>
+          <h4>Understanding restaurant insights</h4>
+          <p>Customer and owner summaries use the written reviews loaded when you open a restaurant, currently up to 10. This is a small snapshot, not a verdict on every customer's experience. Changing the review filters does not change the summary.</p>
+          <p>The review score averages the model's five text-mood levels, from Very Bad (1) to Very Good (5). Provider stars are separate: a review's words and stars can disagree. Positive means Good or Very Good; negative means Bad or Very Bad.</p>
+          <p>Topics such as taste, portions and delivery come from simple phrase rules for English, Bangla and Banglish. A review can praise one thing and criticise another, and can appear under several topics. Counts show how many loaded reviews mention each topic with a clear praise or complaint cue. The quoted comments let you check the interpretation. Short, unclear or mixed phrases may not be grouped; no matching topic does not mean there were no problems.</p>
+          <p>Owner suggestions are things to investigate, not proven causes. The response list highlights up to three negative reviews where the model is at least 70% confident, with the most negative first. Confidence is a model estimate, not a guarantee.</p>
+          <p>The optional explanation words show what influenced the model's overall mood prediction. They are not verified reasons for satisfaction or complaints, and do not tell us whether each word itself is positive or negative. Word counts count reviews containing a supporting signal, not repeated occurrences. Explanations may not be available for every review.</p>
+          <p>Recent feedback compares the older and newer halves of at least six dated reviews, only when the groups have separate dates. Changes within a quarter of a score point are treated as similar. This small-sample comparison is not a long-term trend. Summaries use counting and phrase rules, with no extra AI service.</p>
+        </section>
+        <section>
+          <h4>The team</h4>
+          <div id="team-grid" class="team-grid"></div>
+        </section>
+        <section>
+          <h4>Built with</h4>
+          <div class="tags"><span class="tag-model">BFRS-DR</span><span>XLM-RoBERTa</span><span>PyTorch</span><span>Leaflet &amp; OpenStreetMap</span><span>anime.js</span></div>
+        </section>
+      </div>
+    </aside>
+    <div id="scrim" class="scrim"></div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.2/anime.min.js"></script>
+  <script src="app.js?v=20261015-foodpanda-reviews"></script>
+  <script src="review-topics.js?v=20261015-evidence"></script>
+  <script src="restaurant-insights.js?v=20261015-evidence"></script>
+  <script src="ui-motion.js?v=20261014-ui2"></script>
+</body>
+</html>

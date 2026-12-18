@@ -1,0 +1,5 @@
+# KhaboKi web app (BFRS-DR model). Tested with Python 3.12.9 and the versions in brackets.
+torch>=2.1          # tested 2.11.0 (CUDA build); the CPU-only build also works
+transformers>=4.40  # tested 5.14.1
+safetensors>=0.4    # tested 0.8.0
+numpy>=1.26         # tested 2.3.5
